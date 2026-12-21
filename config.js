@@ -3,7 +3,7 @@
 // =========================================================
 
 // ポータルの名前
-const PORTAL_NAME = "アプリのいりぐち";
+const PORTAL_NAME = "おいでなして";
 
 // アプリ一覧（上から順に表示）
 //   url   : アプリのURL（自分の環境のURLに書き換えてください）
@@ -14,15 +14,15 @@ const APPS = [
     name: "モリアル",
     description: "写真を整理・管理する",
     url: "https://sites.google.com/view/yamasoumoriaru",
-    icon: "📷",
-    color: "#e07a5f",
+    icon: "icons/morial.png",
+    color: "#2f6b5a",
   },
   {
     name: "アレドコ",
     description: "道具の置き場所を管理する",
     url: "https://sites.google.com/view/yamasoudougukanri",
-    icon: "🧰",
-    color: "#3d85c6",
+    icon: "icons/aredoko.png",
+    color: "#c8643c",
   },
   // 新しいアプリはここに追加
   // {
@@ -42,7 +42,7 @@ const NEWS = [
   {
     date: "2026-12-21",
     tag: "全体",
-    title: "アプリのいりぐちを公開しました",
+    title: "おいでなしてを公開しました",
     body: "モリアルとアレドコにここから入れるようになりました。\nホーム画面に追加しておくと便利です。",
   },
 ];

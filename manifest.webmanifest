@@ -1,6 +1,6 @@
 {
-  "name": "アプリのいりぐち",
-  "short_name": "いりぐち",
+  "name": "おいでなして",
+  "short_name": "おいでなして",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
