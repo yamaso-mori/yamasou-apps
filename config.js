@@ -24,6 +24,27 @@ const APPS = [
     icon: "icons/aredoko.png",
     color: "#c8643c",
   },
+  {
+    name: "出荷希望表",
+    description: "出荷の希望を入力・確認する",
+    url: "https://g0uumt.notionapps.com",
+    icon: "icons/shukka.png",
+    color: "#b5543c",
+  },
+  {
+    name: "現場進捗管理",
+    description: "現場の進み具合を記録・共有する",
+    url: "https://k0jv3p.notionapps.com",
+    icon: "icons/genba.png",
+    color: "#a0703c",
+  },
+  {
+    name: "機械不具合報告書",
+    description: "機械の故障・不具合を報告する",
+    url: "https://kikaifuguai.notionapps.com",
+    icon: "icons/kikai.png",
+    color: "#d9b200",
+  },
   // 新しいアプリはここに追加
   // {
   //   name: "新アプリ",
@@ -39,6 +60,12 @@ const APPS = [
 //   tag   : 任意（"モリアル" などアプリ名、"全体" など）
 //   body  : 本文（改行は \n）
 const NEWS = [
+  {
+    date: "2026-12-21",
+    tag: "全体",
+    title: "アプリを3つ追加しました",
+    body: "出荷希望表・現場進捗管理・機械不具合報告書にも、ココカラから入れるようになりました。",
+  },
   {
     date: "2026-12-21",
     tag: "全体",
