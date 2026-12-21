@@ -98,6 +98,8 @@
   }
   .a2hs.show { display: block; }
   .a2hs b { color: var(--accent); }
+  .a2hs .open-btn { display: inline-block; margin-top: 10px; padding: 9px 16px; border-radius: 99px;
+                    background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
   .a2hs button { float: right; border: 0; background: none; color: var(--sub); font-size: 18px; line-height: 1; cursor: pointer; }
 
   footer { text-align: center; font-size: 11.5px; color: #b0a99e; margin-top: 8px; }
@@ -122,7 +124,7 @@
 
   <div class="a2hs" id="a2hs">
     <button aria-label="閉じる" onclick="dismissA2hs()">×</button>
-    下の <b>共有ボタン（□↑）</b> →「<b>ホーム画面に追加</b>」で、アイコンからすぐ開けます。
+    <div id="a2hs-msg">下の <b>共有ボタン（□↑）</b> →「<b>ホーム画面に追加</b>」で、アイコンからすぐ開けます。</div>
   </div>
 
   <section>
@@ -192,11 +194,33 @@
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
                 (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-  if (isIOS && !standalone && !localStorage.getItem("portal:a2hsDismissed")) {
+  // LINE・Instagram などのアプリ内ブラウザでは「ホーム画面に追加」ができないので、Safari で開き直す案内を出す
+  // LINE から Safari に移ったときに付く印を URL から消す（ホーム画面のURLをきれいに保つ）
+  if (new URLSearchParams(location.search).has("openExternalBrowser")) {
+    const clean = new URL(location.href); clean.searchParams.delete("openExternalBrowser");
+    history.replaceState(null, "", clean.pathname + clean.search + clean.hash);
+  }
+  const ua = navigator.userAgent;
+  const inLine = /\bLine\//i.test(ua);
+  const inApp = inLine || /FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua);
+  const a2hsKey = inApp ? "portal:inAppDismissed" : "portal:a2hsDismissed";
+  const msg = document.getElementById("a2hs-msg");
+  if (inApp && !standalone) {
+    const browser = isIOS ? "Safari" : "ブラウザ";
+    if (inLine) {
+      const u = new URL(location.href);
+      u.searchParams.set("openExternalBrowser", "1");
+      msg.innerHTML = `LINEの中で開いているため、ホーム画面に追加できません。<b>${browser}で開き直してから</b>追加してください。<br>
+        <a class="open-btn" href="${esc(u.href)}">${browser}で開く</a>`;
+    } else {
+      msg.innerHTML = `アプリの中で開いているため、ホーム画面に追加できません。画面の <b>「…」メニュー</b> から「<b>${browser}で開く</b>」を選び、開き直してから追加してください。`;
+    }
+    if (!localStorage.getItem(a2hsKey)) document.getElementById("a2hs").classList.add("show");
+  } else if (isIOS && !standalone && !localStorage.getItem(a2hsKey)) {
     document.getElementById("a2hs").classList.add("show");
   }
   function dismissA2hs() {
-    localStorage.setItem("portal:a2hsDismissed", "1");
+    localStorage.setItem(a2hsKey, "1");
     document.getElementById("a2hs").classList.remove("show");
   }
 </script>
