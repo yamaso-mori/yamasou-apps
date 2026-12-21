@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アプリのいりぐち</title>
+
+<!-- iPhone ホーム画面用 -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いりぐち">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<!-- ファビコン / PWA -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f6f1ea">
+
+<style>
+  :root {
+    --bg: #f6f1ea;
+    --card: #ffffff;
+    --ink: #2b2a28;
+    --sub: #7a756d;
+    --line: #e8e1d6;
+    --accent: #e07a5f;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 18px)
+             calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 18px);
+  }
+  main { max-width: 560px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 12px; margin: 4px 0 22px; }
+  header img { width: 44px; height: 44px; border-radius: 11px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: .02em; }
+  header p { margin: 2px 0 0; font-size: 13px; color: var(--sub); }
+
+  h2 {
+    font-size: 13px; font-weight: 600; color: var(--sub);
+    margin: 0 0 10px 4px; letter-spacing: .08em;
+  }
+  section { margin-bottom: 28px; }
+
+  /* アプリ */
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .app {
+    display: flex; flex-direction: column; gap: 10px;
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    text-decoration: none; color: inherit;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.04);
+    transition: transform .12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app:active { transform: scale(.97); }
+  .app .icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 28px;
+    background: color-mix(in srgb, var(--c) 16%, white);
+  }
+  .app .icon img { width: 100%; height: 100%; border-radius: 14px; object-fit: cover; }
+  .app .name { font-weight: 700; font-size: 17px; }
+  .app .desc { font-size: 12.5px; color: var(--sub); line-height: 1.5; }
+
+  /* お知らせ */
+  .news { background: var(--card); border-radius: var(--radius); overflow: hidden;
+          box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.04); }
+  .news details { border-top: 1px solid var(--line); }
+  .news details:first-child { border-top: none; }
+  .news summary {
+    list-style: none; cursor: pointer; padding: 14px 16px;
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+  }
+  .news summary::-webkit-details-marker { display: none; }
+  .news .meta { font-size: 12px; color: var(--sub); display: flex; gap: 8px; align-items: center; }
+  .news .tag { background: var(--bg); padding: 1px 8px; border-radius: 99px; }
+  .news .new { color: #fff; background: var(--accent); font-weight: 700; font-size: 10.5px;
+               padding: 1px 7px; border-radius: 99px; letter-spacing: .05em; }
+  .news .title { grid-column: 1; font-size: 15px; font-weight: 600; line-height: 1.45; }
+  .news .chev { grid-column: 2; grid-row: 1 / span 2; color: #c4bdb2; transition: transform .2s; }
+  .news details[open] .chev { transform: rotate(90deg); }
+  .news .body { padding: 0 16px 16px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; color: #4a4640; }
+  .news .empty { padding: 18px 16px; color: var(--sub); font-size: 14px; }
+  .more { display: block; width: 100%; padding: 12px; border: 0; border-top: 1px solid var(--line);
+          background: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
+
+  /* ホーム画面に追加の案内（iPhone Safari のみ） */
+  .a2hs {
+    display: none; margin-bottom: 22px; padding: 14px 16px; border-radius: var(--radius);
+    background: #fff8ef; border: 1px dashed #e8c9a8; font-size: 13.5px; line-height: 1.6;
+  }
+  .a2hs.show { display: block; }
+  .a2hs b { color: var(--accent); }
+  .a2hs button { float: right; border: 0; background: none; color: var(--sub); font-size: 18px; line-height: 1; cursor: pointer; }
+
+  footer { text-align: center; font-size: 11.5px; color: #b0a99e; margin-top: 8px; }
+
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1b1a; --card: #2a2927; --ink: #f1ede6; --sub: #a39d93; --line: #3a3835; }
+    .app .icon { background: color-mix(in srgb, var(--c) 28%, #2a2927); }
+    .news .body { color: #d8d2c8; }
+    .a2hs { background: #2f2a24; border-color: #5a4a3a; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/apple-touch-icon.png" alt="">
+    <div>
+      <h1 id="portal-name">アプリのいりぐち</h1>
+      <p id="today"></p>
+    </div>
+  </header>
+
+  <div class="a2hs" id="a2hs">
+    <button aria-label="閉じる" onclick="dismissA2hs()">×</button>
+    下の <b>共有ボタン（□↑）</b> →「<b>ホーム画面に追加</b>」で、アイコンからすぐ開けます。
+  </div>
+
+  <section>
+    <h2>おしらせ</h2>
+    <div class="news" id="news"></div>
+  </section>
+
+  <section>
+    <h2>アプリ</h2>
+    <div class="apps" id="apps"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<script src="config.js"></script>
+<script>
+  const SEEN_KEY = "portal:lastSeenNews";
+  const NEWS_LIMIT = 3;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const fmtDate = d => { const [y, m, day] = d.split("-"); return `${y}.${m}.${day}`; };
+
+  // 名前・日付
+  document.title = PORTAL_NAME;
+  document.getElementById("portal-name").textContent = PORTAL_NAME;
+  const now = new Date();
+  document.getElementById("today").textContent =
+    now.toLocaleDateString("ja-JP", { month: "long", day: "numeric", weekday: "short" });
+  document.getElementById("footer").textContent = `${PORTAL_NAME} · ${APPS.length} apps`;
+
+  // アプリ
+  document.getElementById("apps").innerHTML = APPS.map(a => {
+    const isImg = /\.(png|jpe?g|svg|webp)$/i.test(a.icon || "");
+    return `<a class="app" href="${esc(a.url)}" style="--c:${esc(a.color || "#999")}">
+      <div class="icon">${isImg ? `<img src="${esc(a.icon)}" alt="">` : esc(a.icon || "◻︎")}</div>
+      <div><div class="name">${esc(a.name)}</div><div class="desc">${esc(a.description)}</div></div>
+    </a>`;
+  }).join("");
+
+  // お知らせ（前回見たとき以降のものに NEW）
+  const lastSeen = localStorage.getItem(SEEN_KEY) || "";
+  const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date));
+  const newsEl = document.getElementById("news");
+  function renderNews(showAll) {
+    if (!news.length) { newsEl.innerHTML = `<div class="empty">お知らせはありません</div>`; return; }
+    const list = showAll ? news : news.slice(0, NEWS_LIMIT);
+    newsEl.innerHTML = list.map((n, i) => `
+      <details ${i === 0 && n.date > lastSeen ? "open" : ""}>
+        <summary>
+          <div class="meta">
+            <span>${esc(fmtDate(n.date))}</span>
+            ${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ""}
+            ${n.date > lastSeen ? `<span class="new">NEW</span>` : ""}
+          </div>
+          <div class="title">${esc(n.title)}</div>
+          <span class="chev">›</span>
+        </summary>
+        ${n.body ? `<div class="body">${esc(n.body)}</div>` : ""}
+      </details>`).join("") +
+      (!showAll && news.length > NEWS_LIMIT
+        ? `<button class="more" onclick="renderNews(true)">すべてのお知らせ（${news.length}件）</button>` : "");
+  }
+  renderNews(false);
+  if (news.length) localStorage.setItem(SEEN_KEY, news[0].date);
+
+  // iPhone Safari でホーム画面に未追加なら案内を出す
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (isIOS && !standalone && !localStorage.getItem("portal:a2hsDismissed")) {
+    document.getElementById("a2hs").classList.add("show");
+  }
+  function dismissA2hs() {
+    localStorage.setItem("portal:a2hsDismissed", "1");
+    document.getElementById("a2hs").classList.remove("show");
+  }
+</script>
+</body>
+</html>
