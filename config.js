@@ -13,14 +13,16 @@ const APPS = [
   {
     name: "モリアル",
     description: "写真を整理・管理する",
-    url: "https://sites.google.com/view/yamasoumoriaru",
+    sso: "morial", // 共通ログイン対応。open.html から開く
+    url: "open.html?app=morial",
     icon: "icons/morial.png",
     color: "#2f6b5a",
   },
   {
     name: "アレドコ",
     description: "道具の置き場所を管理する",
-    url: "https://sites.google.com/view/yamasoudougukanri",
+    sso: "aredoko", // 共通ログイン対応。open.html から開く
+    url: "open.html?app=aredoko",
     icon: "icons/aredoko.png",
     color: "#c8643c",
   },
