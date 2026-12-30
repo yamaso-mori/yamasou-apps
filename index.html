@@ -70,28 +70,6 @@
   .app .name { font-weight: 700; font-size: 15.5px; line-height: 1.35; }
   .app .desc { font-size: 12.5px; color: var(--sub); line-height: 1.5; }
 
-  /* お知らせ */
-  .news { background: var(--card); border-radius: var(--radius); overflow: hidden;
-          box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.04); }
-  .news details { border-top: 1px solid var(--line); }
-  .news details:first-child { border-top: none; }
-  .news summary {
-    list-style: none; cursor: pointer; padding: 14px 16px;
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
-  }
-  .news summary::-webkit-details-marker { display: none; }
-  .news .meta { font-size: 12px; color: var(--sub); display: flex; gap: 8px; align-items: center; }
-  .news .tag { background: var(--bg); padding: 1px 8px; border-radius: 99px; }
-  .news .new { color: #fff; background: var(--accent); font-weight: 700; font-size: 10.5px;
-               padding: 1px 7px; border-radius: 99px; letter-spacing: .05em; }
-  .news .title { grid-column: 1; font-size: 15px; font-weight: 600; line-height: 1.45; }
-  .news .chev { grid-column: 2; grid-row: 1 / span 2; color: #c4bdb2; transition: transform .2s; }
-  .news details[open] .chev { transform: rotate(90deg); }
-  .news .body { padding: 0 16px 16px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; color: #4a4640; }
-  .news .empty { padding: 18px 16px; color: var(--sub); font-size: 14px; }
-  .more { display: block; width: 100%; padding: 12px; border: 0; border-top: 1px solid var(--line);
-          background: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
-
   /* ホーム画面に追加の案内（iPhone Safari のみ） */
   .a2hs {
     display: none; margin-bottom: 22px; padding: 14px 16px; border-radius: var(--radius);
@@ -121,7 +99,6 @@
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1c1b1a; --card: #2a2927; --ink: #f1ede6; --sub: #a39d93; --line: #3a3835; }
     .app .icon { background: color-mix(in srgb, var(--c) 28%, #2a2927); }
-    .news .body { color: #d8d2c8; }
     .a2hs { background: #2f2a24; border-color: #5a4a3a; }
   }
 </style>
@@ -153,11 +130,6 @@
   </section>
 
   <section>
-    <h2>おしらせ</h2>
-    <div class="news" id="news"></div>
-  </section>
-
-  <section>
     <h2>アプリ</h2>
     <div class="apps" id="apps"></div>
   </section>
@@ -169,10 +141,7 @@
 <script src="sso-config.js"></script>
 <script src="sso.js"></script>
 <script>
-  const SEEN_KEY = "portal:lastSeenNews";
-  const NEWS_LIMIT = 3;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  const fmtDate = d => { const [y, m, day] = d.split("-"); return `${y}.${m}.${day}`; };
 
   // 名前・日付
   document.title = PORTAL_NAME;
@@ -226,32 +195,6 @@
       renderLogin();
     } catch (e) { /* 圏外でも一覧は見せる */ }
   })();
-
-  // お知らせ（前回見たとき以降のものに NEW）
-  const lastSeen = localStorage.getItem(SEEN_KEY) || "";
-  const news = [...NEWS].sort((a, b) => b.date.localeCompare(a.date));
-  const newsEl = document.getElementById("news");
-  function renderNews(showAll) {
-    if (!news.length) { newsEl.innerHTML = `<div class="empty">お知らせはありません</div>`; return; }
-    const list = showAll ? news : news.slice(0, NEWS_LIMIT);
-    newsEl.innerHTML = list.map((n, i) => `
-      <details ${i === 0 && n.date > lastSeen ? "open" : ""}>
-        <summary>
-          <div class="meta">
-            <span>${esc(fmtDate(n.date))}</span>
-            ${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ""}
-            ${n.date > lastSeen ? `<span class="new">NEW</span>` : ""}
-          </div>
-          <div class="title">${esc(n.title)}</div>
-          <span class="chev">›</span>
-        </summary>
-        ${n.body ? `<div class="body">${esc(n.body)}</div>` : ""}
-      </details>`).join("") +
-      (!showAll && news.length > NEWS_LIMIT
-        ? `<button class="more" onclick="renderNews(true)">すべてのお知らせ（${news.length}件）</button>` : "");
-  }
-  renderNews(false);
-  if (news.length) localStorage.setItem(SEEN_KEY, news[0].date);
 
   // iPhone Safari でホーム画面に未追加なら案内を出す
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
