@@ -27,6 +27,14 @@ const APPS = [
     color: "#c8643c",
   },
   {
+    name: "テマガエ",
+    description: "人と現場の割り振り表",
+    sso: "ninku", // 共通ログイン対応。open.html から開く
+    url: "open.html?app=ninku",
+    icon: "👷",
+    color: "#17616b",
+  },
+  {
     name: "出荷希望表",
     description: "出荷の希望を入力・確認する",
     url: "https://g0uumt.notionapps.com",
