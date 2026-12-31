@@ -190,7 +190,7 @@
     const s = Sso.get();
     try {
       const r = await Sso.call({ action: "me", session: s.session });
-      if (r.error === "SESSION") Sso.clear();
+      if (r.error === "SESSION") { Sso.clear(); Sso.wipeApps(); }
       else if (r.ok) Sso.set({ session: s.session, name: r.name, apps: r.apps });
       renderLogin();
     } catch (e) { /* 圏外でも一覧は見せる */ }

@@ -14,19 +14,22 @@ const AppFrame = {
     return "<script>(" + this.inside.toString() + ")(" + JSON.stringify(saved).replace(/</g, "\\u003c") + "," + JSON.stringify(location.origin) + ")<\/script>";
   },
 
-  // アプリごとの保存量に上限を付け、1つのアプリがココカラのログイン情報の保存をじゃましないようにする
+  // アプリの保存量に、全アプリの合計で上限を付け、ココカラのログイン情報の保存をじゃましないようにする
   store(prefix, key, value) {
     if (typeof key !== "string" || key.length > 200) return;
     const name = prefix + key;
     try {
       if (value === null) { localStorage.removeItem(name); return; }
       if (typeof value !== "string") return;
-      let used = value.length;
+      // 名前の長さも数える（空の値を大量に書かれるのを防ぐ）。iPhone の上限は全体で約250万文字
+      let used = name.length + value.length, count = 1;
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k.startsWith(prefix) && k !== name) used += localStorage.getItem(k).length;
+        if (!k.startsWith("app:") || k === name) continue;
+        used += k.length + localStorage.getItem(k).length;
+        if (k.startsWith(prefix)) count++;
       }
-      if (used <= 1500000) localStorage.setItem(name, value);
+      if (used <= 1500000 && count <= 100) localStorage.setItem(name, value);
     } catch (x) { /* 容量不足など。表示は続けられる */ }
   },
 

@@ -38,7 +38,7 @@
   document.getElementById("who").textContent = s.name + " さん";
   try {
     const r = await Sso.call({ action: "ticket", session: s.session, app: key });
-    if (r.error === "SESSION") { Sso.clear(); return toLogin(); }
+    if (r.error === "SESSION") { Sso.clear(); Sso.wipeApps(); return toLogin(); }
     if (!r.ok) { msg.textContent = r.message || "開けませんでした。"; return; }
     const f = await AppFrame.open({ key, title: app.name, url: r.url, ticket: r.ticket });
     if (!f) { msg.textContent = "開けませんでした。ココカラに戻って、もう一度開いてください。"; return; }
