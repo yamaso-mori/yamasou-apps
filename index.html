@@ -183,7 +183,7 @@
     } catch (e2) { err.textContent = "通信できませんでした。もう一度お試しください"; }
     finally { btn.disabled = false; btn.textContent = "ログイン"; }
   });
-  $id("logout").addEventListener("click", () => { Sso.clear(); renderLogin(); });
+  $id("logout").addEventListener("click", () => { Sso.clear(); Sso.wipeApps(); renderLogin(); });
   renderLogin();
   // 停止や権限の変更を反映する
   if (Sso.get()) (async () => {

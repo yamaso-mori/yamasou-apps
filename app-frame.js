@@ -14,6 +14,22 @@ const AppFrame = {
     return "<script>(" + this.inside.toString() + ")(" + JSON.stringify(saved).replace(/</g, "\\u003c") + "," + JSON.stringify(location.origin) + ")<\/script>";
   },
 
+  // アプリごとの保存量に上限を付け、1つのアプリがココカラのログイン情報の保存をじゃましないようにする
+  store(prefix, key, value) {
+    if (typeof key !== "string" || key.length > 200) return;
+    const name = prefix + key;
+    try {
+      if (value === null) { localStorage.removeItem(name); return; }
+      if (typeof value !== "string") return;
+      let used = value.length;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith(prefix) && k !== name) used += localStorage.getItem(k).length;
+      }
+      if (used <= 1500000) localStorage.setItem(name, value);
+    } catch (x) { /* 容量不足など。表示は続けられる */ }
+  },
+
   async open(app) {
     const r = await this.post(app.url, { action: "enter", t: app.ticket });
     if (!r.ok) return null;
@@ -27,19 +43,24 @@ const AppFrame = {
     f.title = app.title;
     f.referrerPolicy = "no-referrer";
     f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox");
-    window.addEventListener("message", async e => {
-      if (e.source !== f.contentWindow || !e.data) return;
-      const m = e.data;
-      if (m.type === "home") location.href = "./"; // 行き先は枠の中からは選べない
-      else if (m.type === "store") {
-        try { m.value === null ? localStorage.removeItem(prefix + m.key) : localStorage.setItem(prefix + m.key, m.value); } catch (x) { /* 容量不足など。表示は続けられる */ }
-      } else if (m.type === "call") {
-        let out;
-        try { out = await this.post(app.url, { action: "call", fn: m.fn, args: m.args }); }
-        catch (x) { out = { ok: false, error: "通信できませんでした。電波のよい所でもう一度お試しください" }; }
-        // 枠は隔離されていて送り先の名前を持たない（"null"）ため "*" しか使えない。送る相手は contentWindow で決まる
-        f.contentWindow?.postMessage({ type: "result", id: m.id, ok: out.ok, result: out.result, error: out.error }, "*");
-      }
+    // 最初に届いた専用の通信路だけを使う。枠がほかのページに移っても、通信路は元の画面とともに切れるので、
+    // 移った先には結果が届かず、移った先からの要求も受け付けない
+    let port = null;
+    window.addEventListener("message", e => {
+      if (port || e.source !== f.contentWindow || !e.data || e.data.type !== "hello" || !e.ports[0]) return;
+      port = e.ports[0];
+      port.onmessage = async ev => {
+        const m = ev.data;
+        if (!m) return;
+        if (m.type === "home") location.href = "./"; // 行き先は枠の中からは選べない
+        else if (m.type === "store") this.store(prefix, m.key, m.value);
+        else if (m.type === "call") {
+          let out;
+          try { out = await this.post(app.url, { action: "call", fn: m.fn, args: m.args }); }
+          catch (x) { out = { ok: false, error: "通信できませんでした。電波のよい所でもう一度お試しください" }; }
+          port.postMessage({ type: "result", id: m.id, ok: out.ok, result: out.result, error: out.error });
+        }
+      };
     });
     const shim = this.shim(saved);
     // 必ずアプリのプログラムより先に動くよう、先頭に入れる（DOCTYPE は残す）
@@ -51,7 +72,9 @@ const AppFrame = {
   // ここだけ枠の中で動く。google.script.run と localStorage の代わりを用意する
   inside: function (saved, home) {
     const store = new Map(Object.entries(saved));
-    const send = (key, value) => parent.postMessage({ type: "store", key, value }, home);
+    const { port1: port, port2 } = new MessageChannel();
+    parent.postMessage({ type: "hello" }, home, [port2]);
+    const send = (key, value) => port.postMessage({ type: "store", key, value });
     Object.defineProperty(window, "localStorage", { value: {
       getItem: k => store.has(String(k)) ? store.get(String(k)) : null,
       setItem: (k, v) => { store.set(String(k), String(v)); send(String(k), String(v)); },
@@ -60,21 +83,21 @@ const AppFrame = {
     // 「ココカラから開き直す」は、枠から直接移動させず親に頼む
     document.addEventListener("click", e => {
       const a = e.target.closest && e.target.closest('a[target="_top"]');
-      if (a) { e.preventDefault(); parent.postMessage({ type: "home" }, home); }
+      if (a) { e.preventDefault(); port.postMessage({ type: "home" }); }
     });
     const waiting = new Map();
     let seq = 0;
-    window.addEventListener("message", e => {
-      if (e.source !== parent || !e.data || e.data.type !== "result") return;
+    port.onmessage = e => {
+      if (!e.data || e.data.type !== "result") return;
       const w = waiting.get(e.data.id);
       if (!w) return;
       waiting.delete(e.data.id);
       e.data.ok ? w.ok(e.data.result) : w.ng(new Error(e.data.error || "エラーが発生しました"));
-    });
+    };
     const runner = (ok, ng) => new Proxy({}, { get: (_, k) =>
       k === "withSuccessHandler" ? f => runner(f, ng) :
       k === "withFailureHandler" ? f => runner(ok, f) :
-      (...args) => { const id = ++seq; waiting.set(id, { ok, ng }); parent.postMessage({ type: "call", id, fn: k, args }, home); } });
+      (...args) => { const id = ++seq; waiting.set(id, { ok, ng }); port.postMessage({ type: "call", id, fn: k, args }); } });
     window.google = { script: { run: runner(() => {}, e => console.error(e)) } };
   },
 };
