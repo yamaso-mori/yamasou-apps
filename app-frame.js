@@ -11,7 +11,7 @@ const AppFrame = {
 
   /** @param {{key:string, title:string, url:string, ticket:string}} app */
   shim(saved) {
-    return "<script>(" + this.inside.toString() + ")(" + JSON.stringify(saved).replace(/</g, "\\u003c") + ")<\/script>";
+    return "<script>(" + this.inside.toString() + ")(" + JSON.stringify(saved).replace(/</g, "\\u003c") + "," + JSON.stringify(location.origin) + ")<\/script>";
   },
 
   async open(app) {
@@ -26,16 +26,18 @@ const AppFrame = {
     const f = document.createElement("iframe");
     f.title = app.title;
     f.referrerPolicy = "no-referrer";
-    f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
+    f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox");
     window.addEventListener("message", async e => {
       if (e.source !== f.contentWindow || !e.data) return;
       const m = e.data;
-      if (m.type === "store") {
+      if (m.type === "home") location.href = "./"; // 行き先は枠の中からは選べない
+      else if (m.type === "store") {
         try { m.value === null ? localStorage.removeItem(prefix + m.key) : localStorage.setItem(prefix + m.key, m.value); } catch (x) { /* 容量不足など。表示は続けられる */ }
       } else if (m.type === "call") {
         let out;
         try { out = await this.post(app.url, { action: "call", fn: m.fn, args: m.args }); }
         catch (x) { out = { ok: false, error: "通信できませんでした。電波のよい所でもう一度お試しください" }; }
+        // 枠は隔離されていて送り先の名前を持たない（"null"）ため "*" しか使えない。送る相手は contentWindow で決まる
         f.contentWindow?.postMessage({ type: "result", id: m.id, ok: out.ok, result: out.result, error: out.error }, "*");
       }
     });
@@ -47,14 +49,19 @@ const AppFrame = {
   },
 
   // ここだけ枠の中で動く。google.script.run と localStorage の代わりを用意する
-  inside: function (saved) {
+  inside: function (saved, home) {
     const store = new Map(Object.entries(saved));
-    const send = (key, value) => parent.postMessage({ type: "store", key, value }, "*");
+    const send = (key, value) => parent.postMessage({ type: "store", key, value }, home);
     Object.defineProperty(window, "localStorage", { value: {
       getItem: k => store.has(String(k)) ? store.get(String(k)) : null,
       setItem: (k, v) => { store.set(String(k), String(v)); send(String(k), String(v)); },
       removeItem: k => { store.delete(String(k)); send(String(k), null); },
     } });
+    // 「ココカラから開き直す」は、枠から直接移動させず親に頼む
+    document.addEventListener("click", e => {
+      const a = e.target.closest && e.target.closest('a[target="_top"]');
+      if (a) { e.preventDefault(); parent.postMessage({ type: "home" }, home); }
+    });
     const waiting = new Map();
     let seq = 0;
     window.addEventListener("message", e => {
@@ -67,7 +74,7 @@ const AppFrame = {
     const runner = (ok, ng) => new Proxy({}, { get: (_, k) =>
       k === "withSuccessHandler" ? f => runner(f, ng) :
       k === "withFailureHandler" ? f => runner(ok, f) :
-      (...args) => { const id = ++seq; waiting.set(id, { ok, ng }); parent.postMessage({ type: "call", id, fn: k, args }, "*"); } });
+      (...args) => { const id = ++seq; waiting.set(id, { ok, ng }); parent.postMessage({ type: "call", id, fn: k, args }, home); } });
     window.google = { script: { run: runner(() => {}, e => console.error(e)) } };
   },
 };
