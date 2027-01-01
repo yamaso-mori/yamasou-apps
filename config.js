@@ -31,7 +31,7 @@ const APPS = [
     description: "人と現場の割り振り表",
     sso: "ninku", // 共通ログイン対応。open.html から開く
     url: "open.html?app=ninku",
-    icon: "icons/temagae.png",
+    icon: "icons/temagae-2.png",
     color: "#17616b",
   },
   {
