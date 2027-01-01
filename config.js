@@ -35,6 +35,14 @@ const APPS = [
     color: "#17616b",
   },
   {
+    name: "オラココ",
+    description: "山に入っている人の場所を確認する",
+    sso: "ichi", // 共通ログイン対応。ログインした人ごとの地図が開く
+    url: "open.html?app=ichi",
+    icon: "icons/oracoco.png",
+    color: "#1c8a4a",
+  },
+  {
     name: "出荷希望表",
     description: "出荷の希望を入力・確認する",
     url: "https://g0uumt.notionapps.com",
