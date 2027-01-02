@@ -37,7 +37,7 @@ const APPS = [
   },
   {
     name: "オラココ",
-    description: "山に入ったときの自分の位置を知らせる",
+    description: "山に入るときに自分の位置を知らせる",
     sso: "ichi", // 共通ログイン対応。ログインした人ごとの地図が開く
     membersOnly: true, // メンバーに登録されている人にだけ見せる
     url: "open.html?app=ichi",
