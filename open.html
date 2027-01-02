@@ -32,6 +32,7 @@
   const app = APPS.find(a => a.sso && a.sso === key);
   if (!app) { msg.textContent = "アプリが見つかりません。"; return; }
   document.title = app.name;
+  if (/\.png$/i.test(app.icon || "")) document.querySelector("link[rel=icon]").href = app.icon; // タブの絵も開いたアプリのものにする
   const toLogin = () => location.replace("./?next=" + encodeURIComponent(key));
   const s = Sso.get();
   if (!s) return toLogin();
