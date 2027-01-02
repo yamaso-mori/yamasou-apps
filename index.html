@@ -149,16 +149,20 @@
   const now = new Date();
   document.getElementById("today").textContent =
     now.toLocaleDateString("ja-JP", { month: "long", day: "numeric", weekday: "short" });
-  document.getElementById("footer").textContent = `${PORTAL_NAME} · ${APPS.length} apps`;
 
   // アプリ
-  const renderApps = () => document.getElementById("apps").innerHTML = APPS.map(a => {
+  const renderApps = () => {
+    const mine = Sso.get()?.apps || [];
+    const shown = APPS.filter(a => !a.membersOnly || mine.includes(a.sso));
+    document.getElementById("footer").textContent = `${PORTAL_NAME} · ${shown.length} apps`;
+    document.getElementById("apps").innerHTML = shown.map(a => {
     const isImg = /\.(png|jpe?g|svg|webp)$/i.test(a.icon || "");
-    return `<a class="app ${a.sso && !(Sso.get()?.apps || []).includes(a.sso) ? "locked" : ""}" href="${esc(a.url)}" style="--c:${esc(a.color || "#999")}">
+    return `<a class="app ${a.sso && !mine.includes(a.sso) ? "locked" : ""}" href="${esc(a.url)}" style="--c:${esc(a.color || "#999")}">
       <div class="icon">${isImg ? `<img src="${esc(a.icon)}" alt="">` : esc(a.icon || "◻︎")}</div>
       <div><div class="name">${esc(a.name)}</div><div class="desc">${esc(a.description)}</div></div>
     </a>`;
-  }).join("");
+    }).join("");
+  };
 
   // ログイン
   const $id = id => document.getElementById(id);

@@ -9,6 +9,7 @@ const PORTAL_NAME = "ココカラ";
 //   url   : アプリのURL（自分の環境のURLに書き換えてください）
 //   icon  : 絵文字、または画像のパス（例: "icons/morial.png"）
 //   color : カードのアクセント色
+//   membersOnly : true なら、使えない人には薄く出すのではなく、一覧に出さない
 const APPS = [
   {
     name: "モリアル",
@@ -38,6 +39,7 @@ const APPS = [
     name: "オラココ",
     description: "山に入っている人の場所を確認する",
     sso: "ichi", // 共通ログイン対応。ログインした人ごとの地図が開く
+    membersOnly: true, // メンバーに登録されている人にだけ見せる
     url: "open.html?app=ichi",
     icon: "icons/oracoco.png",
     color: "#1c8a4a",
