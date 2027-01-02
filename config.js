@@ -32,7 +32,7 @@ const APPS = [
     description: "人と現場の割り振り表",
     sso: "ninku", // 共通ログイン対応。open.html から開く
     url: "open.html?app=ninku",
-    icon: "icons/ninku.png",
+    icon: "icons/ninku-2.png",
     color: "#17616b",
   },
   {
@@ -41,7 +41,7 @@ const APPS = [
     sso: "ichi", // 共通ログイン対応。ログインした人ごとの地図が開く
     membersOnly: true, // メンバーに登録されている人にだけ見せる
     url: "open.html?app=ichi",
-    icon: "icons/oracoco.png",
+    icon: "icons/oracoco-2.png",
     color: "#1c8a4a",
   },
   {
